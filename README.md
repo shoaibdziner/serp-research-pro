@@ -1,6 +1,6 @@
 # SERP Research Pro
 
-Chrome extension for authorized SERP research and offline analysis of captured Ahrefs metrics. The current version is 2.6.2.
+Chrome extension for authorized SERP research and offline analysis of captured Ahrefs metrics. The current version is 2.6.3.
 
 ## Install and update
 
@@ -41,3 +41,7 @@ node tests/import.cjs
 ```
 
 For a browser check use Settings > Run local collector diagnostics. Manually compare live toolbar values against the captured fields before relying on new layouts. Keep credentials, private reports and source spreadsheets out of Git.
+
+## Pause alerts
+
+Chrome notification access enables desktop alerts when research pauses. The notification omits search terms. Pin the extension to see its red badge. The dashboard alert stays visible until the queue continues or stops.

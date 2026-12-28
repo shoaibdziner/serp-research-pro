@@ -25,6 +25,10 @@ const read=n=>fs.readFileSync('SERP-Research-Pro/'+n,'utf8');
  storage:{local:{get:async k=>{if(k===null)return clone(store);const keys=Array.isArray(k)?k:[k];return clone(Object.fromEntries(keys.filter(x=>x in store).map(x=>[x,store[x]])));},set:async o=>Object.assign(store,clone(o)),remove:async arr=>arr.forEach(k=>delete store[k])}},
  alarms:{get:async()=>null,create:async()=>{},onAlarm:event('alarm')},tabs:{sendMessage:async id=>({url:tabs.get(id).url,block:''}),create:async ({url})=>{tabs.set(++id,{id,url});return tabs.get(id);},get:async n=>{if(!tabs.has(n))throw Error('closed');return tabs.get(n);},update:async(n,o)=>{Object.assign(tabs.get(n),o);return tabs.get(n);},onRemoved:event('removed')},
  runtime:{onMessage:event('message'),onStartup:event('startup'),onInstalled:event('installed'),getURL:p=>'chrome-extension://fake/'+p},action:{onClicked:event('action')}};
+ let badge='',notice=null,alerts=0;
+ mock.action.setBadgeBackgroundColor=async()=>{};
+ mock.action.setBadgeText=async o=>{badge=o.text};
+ mock.notifications={onClicked:event('notice'),create:async (id,o)=>{alerts++;notice=o},clear:async()=>{notice=null}};
  const ctx={chrome:mock,Date:Clock,crypto:require('node:crypto').webcrypto,URL,console,Math};vm.createContext(ctx);vm.runInContext(read('config.js'),ctx);vm.runInContext(read('worker.js'),ctx);
  const send=(type,extra={},sender={url:'chrome-extension://fake/dashboard.html'})=>new Promise(resolve=>listeners.message({type,...extra},sender,resolve));
  const state=()=>store['serp.state'];
@@ -36,6 +40,13 @@ const read=n=>fs.readFileSync('SERP-Research-Pro/'+n,'utf8');
  async function run(make=()=>fixture('one')){for(const dt of [0,2500,2500]){now+=dt;await pulse(make());}}
  assert.equal(ps.parseMetrics('51 DR 14 UR 120 BL 23 RD').domainRating,'51');
  assert(!ps.parseMetrics('DR 555 UR 125').domainRating);
+ await begin({},['private query']);
+ await send('PAUSE');
+ assert.equal(badge,'!');
+ assert(notice.requireInteraction&&!notice.message.includes('private query'));
+ await send('GET');await send('PAUSE');assert.equal(alerts,1);
+ await send('RESUME');assert.equal(badge,'');assert.equal(notice,null);
+ await send('PAUSE');await send('STOP');assert.equal(badge,'');assert.equal(notice,null);
  await begin({},['first','second','third']);const old=state().runId;
  for(let i=0;i<3;i++){await run();assert.equal(state().completed,i+1);if(i<2){now=state().waitUntil;await send('TICK');}}
  assert.equal(state().status,'complete');
@@ -55,6 +66,7 @@ const read=n=>fs.readFileSync('SERP-Research-Pro/'+n,'utf8');
  await begin();await run(()=>{let d=fixture('one');d.organic=Array.from({length:6},(_,i)=>({...structuredClone(d.organic[0]),url:'https://example.com/products/'+i,position:i+1}));return d;});
  const full=result(0);
  await begin({},['first','second']);await run();now=state().waitUntil;mock.tabs.sendMessage=async id=>({url:tabs.get(id).url,block:'CAPTCHA'});await send('TICK');assert.equal(state().status,'paused');assert.equal(state().completed,1);assert.equal((await send('RESUME')).ok,false);
+ assert.equal(badge,'!');assert(notice.message.includes('Google'));
  const ex={TextEncoder,TextDecoder,Blob,Uint8Array,DataView,URL,console};vm.createContext(ex);for(const f of ['config.js','analysis.js','export.js'])vm.runInContext(read(f),ex);
  assert.equal(ex.Insights.analyze(full).score,29);assert.equal(ex.Insights.analyze(partial).score,null);
  const boundary=structuredClone(full);

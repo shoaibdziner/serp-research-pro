@@ -46,3 +46,16 @@ setImmediate(async()=>{
  assert(ids.keywords.focused&&ids.mapping.hidden&&!ids.autoImport.checked);
  console.log('New Search lock, cancel, reset and retained settings PASS');
 });
+
+setImmediate(()=>{
+ const draw=s=>vm.runInContext('renderPause('+JSON.stringify(s)+')',ctx);
+ draw({status:'paused',message:'Timed out',index:0,page:2,keywords:['gift boxes']});
+ assert(!ids.pauseAlert.hidden&&ids.pauseContext.textContent.includes('gift boxes'));
+ assert.equal(ids.pauseReason.textContent,'Timed out');
+ assert.equal(ids.pauseAction.textContent,'Resume / Retry');
+ draw({status:'paused',restricted:true});
+ assert.equal(ids.pauseAction.textContent,'Open search tab');
+ draw({status:'collecting'});
+ assert(ids.pauseAlert.hidden);
+ console.log('Pause alert visibility, context and actions PASS');
+});

@@ -9,10 +9,35 @@ const queue=fn=>{const result=serial.then(fn);serial=result.catch(()=>{});return
 const getState=async()=> (await chrome.storage.local.get(STATE))[STATE]||{status:'idle',settings:DEFAULTS,keywords:[],index:0,page:1,completed:0,log:[]};
 const meta=s=>({id:s.runId,name:s.name||'Imported session',date:s.createdAt,completed:s.completed,total:s.keywords.length,status:s.status,settings:s.settings});
 const keyFor=(s,i)=>'run.'+s.runId+'.'+i;
-async function setState(s,more={}){
+const PAUSE_NOTICE='research-paused';
+let badgePaused;
+async function syncAlert(s,notify=false){
+ const paused=s.status==='paused';
+ if(badgePaused===paused&&!notify)return;
+ badgePaused=paused;
+ // Alert failures must never change the result of a saved queue operation.
+ try{
+   if(paused)await chrome.action.setBadgeBackgroundColor({color:'#BC2436'});
+   await chrome.action.setBadgeText({text:paused?'!':''});
+ }catch(e){console.warn('Badge unavailable',e);}
+ try{
+   if(!paused)await chrome.notifications.clear(PAUSE_NOTICE);
+   else if(notify)await chrome.notifications.create(PAUSE_NOTICE,{
+     type:'basic',iconUrl:chrome.runtime.getURL('icons/icon128.png'),
+     title:'SERP Research Pro • Research paused',
+     message:s.restricted?'Check the Google search tab. Manual review required.':
+       'The keyword queue has paused. Open Live Monitor to see why and continue.',
+     requireInteraction:true
+   });
+ }catch(e){console.warn('Desktop notifications unavailable',e);}
+}
+chrome.notifications?.onClicked.addListener(id=>{
+ if(id===PAUSE_NOTICE)chrome.tabs.create({url:chrome.runtime.getURL('dashboard.html')});
+});
+async function setState(s,more={},notify=false){
  const data={[STATE]:s,...more};if(s.v2&&s.stage==="opening"&&s.index===0)data["keys."+s.runId]=s.keywords;
  if(s.runId&&s.v2)data['project.'+s.runId]=meta(s);
- await chrome.storage.local.set(data);return s;
+ await chrome.storage.local.set(data);await syncAlert(s,notify);return s;
 }
 const note=(s,msg)=>{s.message=msg;s.log=[{at:new Date().toISOString(),text:msg},...(s.log||[])].slice(0,40);};
 const token=()=>crypto.randomUUID();
@@ -40,7 +65,7 @@ async function navigate(s,url){
     await ensureAlarm();return s;
   }catch(e){return pause(s,'Could not open search tab: '+e.message);}
 }
-async function pause(s,reason){s.status='paused';s.stage='paused';note(s,reason);await setState(s);return s;}
+async function pause(s,reason){s.status='paused';s.stage='paused';note(s,reason);await setState(s,{},true);return s;}
 async function migrate(s){
  if(!s.runId||s.v2)return;
  const keys=Array.from({length:s.completed},(_,i)=>RESULT_PREFIX+String(i).padStart(5,'0'));
@@ -254,8 +279,8 @@ chrome.runtime.onMessage.addListener((msg,sender,respond)=>{
 chrome.action.onClicked.addListener(()=>chrome.tabs.create({url:chrome.runtime.getURL('dashboard.html')}));
 chrome.alarms.onAlarm.addListener(a=>{if(a.name===HEARTBEAT)queue(heartbeat).catch(console.error);});
 chrome.tabs.onRemoved.addListener(id=>queue(async()=>{const s=await getState();if(active(s)&&s.tabId===id)await pause(s,'Search tab was closed. Resume to reopen it.');}));
-chrome.runtime.onStartup.addListener(()=>queue(async()=>{const s=await getState();if(active(s))await pause(s,'Chrome restarted. Resume to continue the saved queue.');await ensureAlarm();}));
-chrome.runtime.onInstalled.addListener(()=>queue(async()=>{const s=await getState();if(active(s))await pause(s,'Extension updated. Resume to reload the current search page with the latest collector.');await ensureAlarm();}));
+chrome.runtime.onStartup.addListener(()=>queue(async()=>{const s=await getState();if(active(s))await pause(s,'Chrome restarted. Resume to continue the saved queue.');else await syncAlert(s);await ensureAlarm();}));
+chrome.runtime.onInstalled.addListener(()=>queue(async()=>{const s=await getState();if(active(s))await pause(s,'Extension updated. Resume to reload the current search page with the latest collector.');else await syncAlert(s);await ensureAlarm();}));
 
 chrome.tabs.onUpdated?.addListener((id,change)=>{
  if(!change.url)return;

@@ -100,7 +100,26 @@ $('start').onclick=async()=>{const cfg=config();if(!keys().length)return error('
 $('pause').onclick=()=>send('PAUSE');$('resume').onclick=()=>{const cfg=config();if(!Object.values(cfg.selection).some(Boolean))return error('Select at least one data category.');if(cfg.delayMax<cfg.delayMin||cfg.timeout<cfg.minObserve+5)return error('Check delay and timeout values.');send('RESUME',{settings:cfg}).then(r=>{if(r){project=r.runId;show('monitor');refreshResults();}});};$('stop').onclick=()=>{if(confirm('Stop this session? Completed keywords will remain available for export.'))send('STOP');};
 $('partial').onclick=()=>{if(confirm('This page is incomplete. Save its available data as PARTIAL and continue?'))send('SAVE_PARTIAL');};
 $('openTab').onclick=()=>send('OPEN_TAB');$('refresh').onclick=refreshResults;
+$('pauseReview').onclick=()=>show('monitor');
+$('pauseAction').onclick=()=>{
+ if(state.status!=='paused')return;
+ show('monitor');
+ $(state.restricted?'openTab':'resume').click();
+};
+function renderPause(s){
+ const paused=s.status==='paused';
+ $('pauseAlert').hidden=!paused;
+ document.title=(paused?'⚠ Paused · ':'')+'SERP Research Pro';
+ if(!paused)return;
+ const keyword=s.keywords?.[s.index];
+ const context='Research paused'+(keyword?' · '+keyword+' · Page '+(s.page||1):'');
+ const reason=s.message||'Open Live Monitor to review the queue.';
+ if($('pauseContext').textContent!==context)$('pauseContext').textContent=context;
+ if($('pauseReason').textContent!==reason)$('pauseReason').textContent=reason;
+ $('pauseAction').textContent=s.restricted?'Open search tab':'Resume / Retry';
+}
 function render(s){
+  renderPause(s);
   state=s;const st=s.status||'idle',locked=['collecting','waiting','paused'].includes(st),running=['collecting','waiting'].includes(st),n=s.keywords?.length||0,done=s.completed||0;
   $('status').textContent=st.charAt(0).toUpperCase()+st.slice(1);$('status').dataset.state=st;
   $('completed').textContent=done+' / '+n;$('organic').textContent=s.counts?(!s.settings?.selection?.organic&&s.settings?.selection?.ahrefs?s.counts.organic+' (ID)':s.settings?.selection?.organic===false?'Off':s.counts.organic):'—';$('ahrefs').textContent=s.counts?(s.settings?.selection?.ahrefs===false?'Off':s.counts.ahrefs+' / '+s.counts.organic):'—';
