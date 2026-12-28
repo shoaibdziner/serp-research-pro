@@ -1,10 +1,10 @@
-SERP Research Pro 2.6.1   |   Chrome 130 or newer
+SERP Research Pro 2.6.2   |   Chrome 130 or newer
 
 Upgrade
 Export your earlier results first. Keep the old unpacked extension installed.
 Extract the archive, copy the contents of SERP-Research-Pro into the SAME folder
 as the previous manifest.json, and choose Reload at chrome://extensions.
-Reopen the dashboard and verify v2.6.1. Using a different folder or removing
+Reopen the dashboard and verify v2.6.2. Using a different folder or removing
 the extension may lose access to local data. The latest V1 session is imported
 on dashboard startup. A previously saved V1 completion label retains its old
 meaning. Re-run old keywords for V2 validation.
@@ -143,3 +143,5 @@ phrase that triggered the estimate. Content angle suggests a page format.
 Check the actual SERP before choosing a format. Unscored means the run was
 incomplete or fewer than five unique results with full DR coverage were available.
 Ahrefs Keyword Ideas gives each suggestion its own estimate.
+
+New Research > + New Search clears the draft name, keywords and import preview. Saved research and collection settings stay in place. Finish or stop any active run first.

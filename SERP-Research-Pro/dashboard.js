@@ -24,6 +24,26 @@ function readCsv(text){
   if(quoted)throw Error("Unclosed quoted CSV field.");if(field||row.length){row.push(field);rows.push(row);} return rows;
 }
 let pendingImport,reading=false;
+function updateNewSearch(){
+ const busy=['collecting','waiting','paused'].includes(state.status);
+ $('newSearch').disabled=reading||busy;
+ $('newSearch').title=busy?'Finish or stop the current run first.':reading?'Reading spreadsheet…':'Clear the draft and keep settings and history';
+}
+$('newSearch').onclick=async()=>{
+ if(reading||['collecting','waiting','paused'].includes(state.status))return;
+ if((keys().length||$('projectName').value.trim()||pendingImport)&&
+    !confirm('Clear the current draft and start a new search? Saved research and settings will stay in place.'))return;
+ clearTimeout(draftTimer);
+ pendingImport=null;
+ for(const id of ['projectName','keywords','import','firstData'])$(id).value='';
+ $('autoImport').checked=$('appendImport').checked=false;
+ $('columnChoice').replaceChildren();
+ $('mapping').hidden=true;
+ $('importMessage').textContent='';
+ keyCount();error('');$('keywords').focus();
+ try{await chrome.storage.local.set({'serp.draft':{name:'',keywords:'',settings:config()}});}
+ catch(e){error('Could not save the cleared draft. '+e.message);}
+};
 function loadQueue(auto){
  if(!pendingImport||['collecting','waiting','paused'].includes(state.status))return;
  const {rows,name,append}=pendingImport;
@@ -47,7 +67,7 @@ $('import').onchange=async()=>{
  $('autoImport').checked=false;$('import').value='';error('');$('mapping').hidden=true;pendingImport=null;
  if(auto&&append)return error('Automatic start only supports a fresh queue. Uncheck Append and select the file again.');
  if(!append&&keys().length&&!confirm('Replace the keywords in the draft with this file? Saved projects remain available.'))return;
- reading=true;$('importMessage').textContent='Reading '+file.name+'…';
+ reading=true;updateNewSearch();$('importMessage').textContent='Reading '+file.name+'…';
  try{
  if(file.size>25*1024*1024)throw Error('File exceeds 25 MB.');
  let rows;
@@ -65,7 +85,7 @@ $('import').onchange=async()=>{
  $('importMessage').textContent='Confirm the keyword column and first data row. Automatic start is paused for review.';
  if(candidate||(!auto&&columns.length===1))await loadQueue(auto);
  }catch(e){$('importMessage').textContent='Import stopped.';error(e.message);}
- finally{reading=false;}
+ finally{reading=false;updateNewSearch();}
 };
 function config(){return {delayMin:Number($('delayMin').value),delayMax:Number($('delayMax').value),timeout:Number($('timeout').value),minObserve:Number($('minObserve').value),pages:Number($('pages').value),country:$('country').value,language:$('language').value,mode:$('mode').value,retries:+$('retries').value,requireSnippet:$('requireSnippet').checked,fields:Object.fromEntries(metricKeys.map(k=>[k,$('m_'+k).value])),selection:selected()};}
 function fillSettings(cfg){for(const [k,v] of Object.entries(SERPConfig.fields(cfg?.fields,cfg?.requireAhrefs!==false)))$('m_'+k).value=v;for(const [k,v] of Object.entries(cfg||{})){if(!$(k))continue;if($(k).type==='checkbox')$(k).checked=v;else $(k).value=v;}for(const [k,v] of Object.entries(SERPConfig.selection(cfg?.selection)))$('collect_'+k).checked=v;updateSelection();}
@@ -87,7 +107,7 @@ function render(s){
   const featureSummary=$('featureSummary');featureSummary.hidden=!s.counts;featureSummary.textContent=s.counts?'AI Overview: '+s.counts.ai+' · Shopping: '+s.counts.shopping+' · Search ads: '+s.counts.ads+' · PAA: '+s.counts.paa+(s.counts.ideas!=null?' · Ahrefs ideas: '+s.counts.ideas:'')+(s.features?.pending?.length?' · Loading: '+s.features.pending.join(', '):'')+(s.features?.notes?.length?' · Feature markers checked':''):'';
   $('progressFill').style.width=(n?100*done/n:0)+'%';$('currentKeyword').textContent=n&&s.index<n?s.keywords[s.index]+' · page '+(s.page||1):'Not started';$('message').textContent=s.message||'Import your keywords and start a research session.';
   for(const id of inputIds)$(id).disabled=running||(['keywords','import','clearKeywords'].includes(id)&&locked);updateSelection();for(const id of ['autoImport','appendImport','applyImport'])$(id).disabled=locked;
-  $('launch').disabled=locked;$('retryRun').disabled=st!=='paused';$('projectName').disabled=locked;$('editRun').disabled=st!=='paused';$('start').disabled=locked;$('pause').disabled=!running;$('resume').disabled=st!=='paused';$('stop').disabled=!locked;$('partial').hidden=!(st==='paused'&&s.latest&&!s.restricted);
+  updateNewSearch();$('launch').disabled=locked;$('retryRun').disabled=st!=='paused';$('projectName').disabled=locked;$('editRun').disabled=st!=='paused';$('start').disabled=locked;$('pause').disabled=!running;$('resume').disabled=st!=='paused';$('stop').disabled=!locked;$('partial').hidden=!(st==='paused'&&s.latest&&!s.restricted);
   $('openTab').disabled=s.tabId==null;
   $('log').replaceChildren();if(!s.log?.length){const p=document.createElement('p');p.className='muted';p.textContent='No activity yet.';$('log').append(p);}else for(const e of s.log){const div=document.createElement('div');div.className='logItem';const t=document.createElement('time');t.textContent=new Date(e.at).toLocaleTimeString();const span=document.createElement('span');span.textContent=e.text;div.append(t,span);$('log').append(div);}
   updateCountdown();renderLive(s);renderQueue();rules();

@@ -1,6 +1,6 @@
 # SERP Research Pro
 
-Chrome extension for authorized SERP research and offline analysis of captured Ahrefs metrics. The current version is 2.6.1.
+Chrome extension for authorized SERP research and offline analysis of captured Ahrefs metrics. The current version is 2.6.2.
 
 ## Install and update
 

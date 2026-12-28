@@ -11,6 +11,7 @@ class Node{
  insertRow(){return new Node}
  insertCell(){return new Node}
  addEventListener(){}
+ focus(){this.focused=true}
  checkValidity(){return true}
  click(){return this.onclick?.()}
 }
@@ -19,3 +20,29 @@ for(const [k,v] of Object.entries({mode:'strict',pages:'1',country:'us',language
 const ctx={document:{getElementById:k=>ids[k],createElement:()=>new Node,querySelectorAll:()=>[]},Node,Option:Node,window:{addEventListener(){},scrollTo(){}},clearTimeout,setTimeout,setInterval:()=>{},URL,TextEncoder,TextDecoder,console,chrome:{storage:{local:{get:async()=>({}),getKeys:async()=>[],set:async()=>{}},onChanged:{addListener(){}}},runtime:{sendMessage:async()=>({ok:true,status:'idle',settings:{},keywords:[]})}}};
 vm.createContext(ctx);for(const f of ['config.js','analysis.js','export.js','dashboard.js'])vm.runInContext(read(f),ctx);
 setImmediate(()=>{assert(!ids.notice.textContent,ids.notice.textContent);assert.equal(ids.categories.children.length,17);ids.selectNone.click();assert.equal(vm.runInContext('Object.values(config().selection).some(Boolean)',ctx),false);ids.selectAll.click();assert.equal(vm.runInContext('Object.values(config().selection).every(Boolean)',ctx),true);vm.runInContext("render({status:'collecting',settings:config(),stage:'observing',counts:{organic:2,ahrefs:2},keywords:['test'],index:0,startedAt:Date.now(),readySince:Date.now()})",ctx);assert(ids.launch.disabled);console.log('Dashboard mock startup, 17 controls, selection, live rendering PASS')});
+
+setImmediate(async()=>{
+ ids.projectName.value='Packaging';
+ ids.keywords.value='box';
+ ids.delayMin.value='20';
+ ids.autoImport.checked=true;
+ let saved;
+ ctx.chrome.storage.local.set=async obj=>{saved=obj['serp.draft']};
+ ctx.confirm=()=>true;
+ assert(ids.newSearch.disabled);
+ await ids.newSearch.click();
+ assert.equal(ids.keywords.value,'box');
+ vm.runInContext("render({status:'complete',settings:config(),keywords:['box']})",ctx);
+ assert(!ids.newSearch.disabled);
+ ctx.confirm=()=>false;
+ await ids.newSearch.click();
+ assert.equal(ids.projectName.value,'Packaging');
+ ctx.confirm=()=>true;
+ await ids.newSearch.click();
+ assert.equal(ids.keywordCount.textContent,'0 keywords');
+ assert.equal(saved.name,'');
+ assert.equal(saved.keywords,'');
+ assert.equal(saved.settings.delayMin,20);
+ assert(ids.keywords.focused&&ids.mapping.hidden&&!ids.autoImport.checked);
+ console.log('New Search lock, cancel, reset and retained settings PASS');
+});
