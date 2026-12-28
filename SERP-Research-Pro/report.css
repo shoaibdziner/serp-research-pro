@@ -92,3 +92,10 @@ main:has(#ahrefsReport.active){max-width:1740px}
 .finder .studyTable button[data-star]{font-size:20px;padding:2px 8px}
 .finder .studyTable p{padding:18px}
 @media(max-width:760px){.finder .look,.finder .ranges{grid-template-columns:1fr}.finder .statsMine{grid-template-columns:1fr 1fr}}
+
+.finder .ideaList{overflow:auto;max-height:65vh;border:1px solid #dae3ea;border-radius:10px;background:#fff;color:#20364c}
+.finder .ideaList table{width:100%;border-collapse:collapse;font-size:14px}
+.finder .ideaList :is(td,th){text-align:left;padding:12px 16px;border-bottom:1px solid #e3ebf2;overflow-wrap:anywhere}
+.finder .ideaList th{position:sticky;top:0;background:#20364c;color:white}
+.finder .ideaList tr:nth-child(even){background:#f2f7fb}
+.finder .ideaList td:nth-child(2){font-weight:600;color:#0864af}

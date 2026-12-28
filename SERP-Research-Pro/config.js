@@ -6,6 +6,7 @@
  ['shopping','Shopping ads','Product, price, merchant, links',true],
  ['ads','Google Search ads','Sponsored titles, descriptions and links',true],
  ['paa','People Also Ask','Visible questions and text',true],
+ ['ideas','Ahrefs Keyword Ideas','Visible suggestions from the active Ahrefs sidebar tab',true],
  ['related','Related searches','Suggested search queries and search links',false],
  ['featured','Featured snippets','Answer excerpt, source and links',false],
  ['local','Local pack','Business listings, ratings and visible details',false],

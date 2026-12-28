@@ -1,0 +1,34 @@
+const assert=require('node:assert/strict'),vm=require('node:vm'),fs=require('node:fs');
+const panel={matches:()=>false,querySelector:()=>null,closest:()=>null};
+let selected=true;
+const tab={parentElement:panel,isConnected:true,getClientRects:()=>[{}],closest:()=>tab,
+ getAttribute:k=>k==='aria-selected'?String(selected):null,textContent:'Keywords ideas'};
+const document={body:{},querySelector:()=>null,querySelectorAll:()=>[tab]};
+const ctx={document,location:new URL('https://www.google.com/search?q=hat+boxes'),getComputedStyle:()=>({}),URL,TextEncoder,TextDecoder,Blob,clearTimeout,setTimeout};
+vm.createContext(ctx);
+for(const name of ['config','parser','analysis','export','report'])
+ vm.runInContext(fs.readFileSync('SERP-Research-Pro/'+name+'.js','utf8'),ctx);
+const config=Object.fromEntries(ctx.SERPConfig.categories.map(([k])=>[k,k==='ideas']));
+const read=()=>ctx.SERPParser.snapshot(config);
+const phrases=['round hat boxes wholesale','round hat boxes with lids','large round hat boxes','inexpensive round hat boxes','large round hat boxes with lids','hobby lobby hat boxes','square hat boxes',"women's round hat boxes"];
+panel.innerText=['Keywords ideas','People also ask',...phrases,'Square hat boxes','Try this search on Y','Footer'].join('\n');
+assert.deepEqual(Array.from(read().extra.ideas,x=>x.text),phrases);
+selected=false;
+assert.equal(read().counts.ideas,0);
+selected=true;
+assert.equal(ctx.SERPParser.snapshot({...config,ideas:false}).extra.ideas,undefined);
+document.querySelectorAll=()=>[{shadowRoot:{querySelectorAll:()=>[tab]}}];
+const records=[{keyword:'hat boxes',status:'complete',pages:[1,2].map(page=>({...read(),page,quality:{}}))}];
+const tables=ctx.SERPExport.tables(records);
+assert.equal(tables.find(t=>t.name==='Ahrefs Keyword Ideas').rows.length,17);
+const html=ctx.AhrefsReport.documentHtml(records,'Test','',{mode:'ideas'});
+const elements={};
+const root={querySelectorAll:()=>[],querySelector:s=>elements[s]??={}};
+vm.runInNewContext(html.slice(html.indexOf('<script>')+8,html.lastIndexOf('</script>')),{document:{getElementById:()=>root},clearTimeout});
+const out=elements['.output'].innerHTML;
+assert.equal(out.split('<tr>').length,10);
+assert(out.includes('1, 2')&&out.includes('square hat boxes'));
+assert(ctx.AhrefsReport.csv({ideas:[['seed','=sum()']]}).includes("'=sum()"));
+panel.innerText='Keywords ideas\nUnrelated page';
+assert.equal(read().counts.ideas,0);
+console.log('PASS ideas, inactive tab, disabled mode, shadow DOM, workbook, offline HTML and CSV');

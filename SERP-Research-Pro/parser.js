@@ -299,11 +299,46 @@ function otherFeature(key){
  const def=extraDefs[key],nodes=findFeature(def.pattern,def.selectors);
  return nodes.flatMap((node,i)=>featureBlocks([node]).map(b=>({...b,position:i+1,category:def.label,...(key==='related'?{links:unique(visible(node,'a[href]').map(a=>({url:normalizeUrl(a.getAttribute('href')),title:txt(a)||clean(a.getAttribute('aria-label'))})).filter(x=>x.url&&x.title),x=>x.url).slice(0,100)}:{})})));
 }
+function keywordIdeas(){
+  const title=/^keywords? ideas?$/i, paa=/^people also ask$/i;
+  const footer=/^(?:try this search|show more|see (?:all|more)|view (?:all|more)|open in ahrefs|save urls|export|powered by|sign in|log in|loading|no (?:data|ideas|keywords|results)|get more|copy all)\b/i;
+  const output=new Map();
+  for(const root of [document,...rootsOf(document)]){
+    const candidates=all(root,'button,a,span,div,li,strong,h2,h3,h4,[role="tab"],[role="heading"]');
+    for(const head of candidates){
+      if(head.childElementCount>3||!title.test(clean(head.textContent))||!shown(head))continue;
+      const tab=head.closest('button,[role="tab"],a')||head;
+      if(tab.getAttribute('aria-selected')==='false'||tab.getAttribute('aria-pressed')==='false')continue;
+      for(let box=tab.parentElement,level=0;box&&box!==document.body&&level<8;box=box.parentElement,level++){
+        if(box.matches('#main,#search,#rso,#rhs')||box.querySelector('#rso,#search'))break;
+        const lines=(box.innerText||'').split(/[\n\t]+/).map(clean).filter(Boolean);
+        const start=lines.findIndex(x=>/^keywords? ideas?(?:\s*people also ask)?$/i.test(x));
+        if(start<0)continue;
+        const sibling=lines.slice(start,start+2).some(x=>/people also ask$/i.test(x));
+        if(!sibling&&!box.closest('[class*="ahrefs" i],[id*="ahrefs" i],[data-ahrefs],ahrefs-toolbar')&&!/ahrefs/i.test(root.host?.localName+" "+root.host?.id+" "+root.host?.className||''))continue;
+        const active=box.querySelector('[role="tab"][aria-selected="true"],button[aria-pressed="true"]');
+        if(active&&paa.test(txt(active)))break;
+        const rows=lines.slice(start+1);
+        if(paa.test(rows[0]))rows.shift();
+        if(!rows.length)continue;
+        for(const line of rows){
+          if(footer.test(line)||paa.test(line)||title.test(line))break;
+          if(line.length>250||!/[\p{L}]/u.test(line)||/^(?:volume|keyword|kd|cpc|traffic|[0-9.,]+[kmb]|https?:\/\/.*)$/i.test(line))continue;
+          const key=line.toLowerCase();
+          if(!output.has(key))output.set(key,{category:'Ahrefs Keyword Ideas',position:output.size+1,text:line,links:[],loading:false});
+        }
+        break;
+      }
+    }
+  }
+  return [...output.values()];
+}
 function snapshot(rawSelection,fields={}){
   const selection=globalThis.SERPConfig?.selection(rawSelection)||{organic:true,ahrefs:true,ai:true,shopping:true,ads:true,paa:true};
   const blocked=barrier(); const rows=blocked||(!selection.organic&&!selection.ahrefs&&!selection.sitelinks)?[]:organic(selection,fields);
   const ai=blocked||!selection.ai?[]:aiOverview(),shop=blocked||!selection.shopping?{items:[],blocks:[]}:shopping(),ads=blocked||!selection.ads?{items:[],blocks:[]}:searchAds(),paa=blocked||!selection.paa?{questions:[],blocks:[]}:related();
   const extra={};for(const key of Object.keys(extraDefs))if(selection[key])extra[key]=blocked?[]:otherFeature(key);
+  if(selection.ideas)extra.ideas=blocked?[]:keywordIdeas();
   if(selection.sitelinks)extra.sitelinks=rows.filter(r=>r.sitelinks.length).map(r=>({text:r.url,position:r.position,links:r.sitelinks,category:'Sitelinks',loading:false}));
   if(selection.reviews)for(const b of extra.reviews){
    b.rating=b.text.match(/\b([0-5](?:\.\d+)?)\s*(?:out of 5|stars?|★|\/5)/i)?.[1]||'';
@@ -319,7 +354,7 @@ function snapshot(rawSelection,fields={}){
   }
   const resultRegion=document.querySelector('#search,#rso,#main');
   const noResults=/did not match any documents|no results found|could not find any results/i.test(txt(resultRegion||document.body));
-  const featureGroups=[['AI Overview',ai],['Shopping ads',shop.blocks],['Search ads',ads.blocks],['People Also Ask',paa.blocks],...Object.entries(extra).map(([k,v])=>[extraDefs[k]?.label||"Sitelinks",v])];
+  const featureGroups=[['AI Overview',ai],['Shopping ads',shop.blocks],['Search ads',ads.blocks],['People Also Ask',paa.blocks],...Object.entries(extra).map(([k,v])=>[extraDefs[k]?.label||(k==="ideas"?"Ahrefs Keyword Ideas":"Sitelinks"),v])];
   const pendingFeatures=featureGroups.filter(([,blocks])=>blocks.some(x=>x.loading)).map(([name])=>name);
   const featureNotes=featureGroups.flatMap(([name,blocks])=>blocks.some(x=>x.loadingStatus==='content_present_busy_marker')?[name+': visible content captured; persistent aria-busy marker ignored.']:[]);
   const pending=pendingFeatures.length>0, counts={organic:rows.length,ahrefs:rows.filter(r=>r.ahrefs.status==='detected').length,ai:ai.length,shopping:shop.items.length,ads:ads.items.length,paa:paa.questions.length};

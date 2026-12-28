@@ -89,8 +89,12 @@ function collect(records,f){
  return {filtered,sorted,total,all:all.size,missing:missing.size};
 }
 function csv(data){
+ if(data.ideas)return encodeRows(data.ideas);
  const rows=[['Domain','Keyword','SERP page','Rank','Title','URL','Status',...keys]];
  for(const g of data.sorted)for(const x of g.rows)rows.push([g.host,x.keyword,x.p.page,x.r.position,x.r.title,x.r.url,x.status,...keys.map(k=>x.r.ahrefs?.metrics?.[k])]);
+ return encodeRows(rows);
+}
+function encodeRows(rows){
  return '\uFEFF'+rows.map(row=>row.map(x=>{let v=String(x??'');if(/^\s*[=+@-]/.test(v))v="'"+v;return '"'+v.replace(/"/g,'""')+'"';}).join(',')).join('\r\n');
 }
 function download(data,type,name){
@@ -101,7 +105,7 @@ function mount(root,records,init={},offline=false){
  let f={keyword:'',sort:'traffic',mode:'results',...init},data,delay;
  f.stars=Object.assign(Object.create(null),init.stars||{});
  const fields=limits.map(([k,label])=>'<fieldset><legend>'+label+'</legend>'+['Min','Max'].map(side=>'<input aria-label="'+label+' '+side+'" data-key="'+k+side+'" inputmode="decimal" placeholder="'+side+'">').join('')+'</fieldset>').join('');
- root.innerHTML='<section class="finder"><div class="switcher"><button data-do="results">SERP results</button><button data-do="domains">Low DR dashboard</button><button data-do="starred">★ Shortlist</button></div><div class="look"><label>Keyword<select data-key="keyword"><option value="">All keywords</option>'+records.map((r,i)=>'<option value="'+i+'">'+esc(r.keyword)+'</option>').join('')+'</select></label><label>Search results<input type="search" data-key="query" placeholder="Keyword, domain, title or URL"></label></div><div class="ranges">'+fields+'</div><div class="tools"><button data-do="preset">DR ≤ 30 · Traffic ≥ 1K</button><button data-do="clear">Clear filters</button><label><input type="checkbox" data-key="complete"> Complete only</label><button data-do="csv">Filtered CSV</button>'+(offline?'<button data-do="save">Save working HTML</button>':'')+'</div><div class="advice"></div><div class="studyHead"><h3>Websites to study</h3><select aria-label="Sort domains" data-key="sort"><option value="traffic">Highest domain traffic</option><option value="dr">Lowest DR</option><option value="page">Highest page traffic</option><option value="terms">Most matched keywords</option></select></div><div class="output"></div></section>';
+ root.innerHTML='<section class="finder"><div class="switcher"><button data-do="results">SERP results</button><button data-do="ideas">Keyword Ideas</button><button data-do="domains">Low DR dashboard</button><button data-do="starred">★ Shortlist</button></div><div class="look"><label>Keyword<select data-key="keyword"><option value="">All keywords</option>'+records.map((r,i)=>'<option value="'+i+'">'+esc(r.keyword)+'</option>').join('')+'</select></label><label>Search results<input type="search" data-key="query" placeholder="Keyword, domain, title or URL"></label></div><div class="ranges">'+fields+'</div><div class="tools"><button data-do="preset">DR ≤ 30 · Traffic ≥ 1K</button><button data-do="clear">Clear filters</button><label><input type="checkbox" data-key="complete"> Complete only</label><button data-do="csv">Filtered CSV</button>'+(offline?'<button data-do="save">Save working HTML</button>':'')+'</div><div class="advice"></div><div class="studyHead"><h3>Websites to study</h3><select aria-label="Sort domains" data-key="sort"><option value="traffic">Highest domain traffic</option><option value="dr">Lowest DR</option><option value="page">Highest page traffic</option><option value="terms">Most matched keywords</option></select></div><div class="output"></div></section>';
  const el=s=>root.querySelector(s),inputs=[...root.querySelectorAll('[data-key]')];
  const fmt=x=>x==null?'—':x.toLocaleString('en-US');
  function sync(){
@@ -113,6 +117,33 @@ function mount(root,records,init={},offline=false){
  const area=el('.output'),advice=el('.advice'),sites=f.mode==='domains';
  for(const b of root.querySelectorAll('.switcher button'))b.setAttribute('aria-pressed',String(b.dataset.do===f.mode));
  el('.studyHead').hidden=!sites;
+ const ideas=f.mode==='ideas';
+ for(const selector of ['.ranges','[data-do="preset"]','[data-key="complete"]']) {
+   const node=el(selector);
+   (node.type==='checkbox'?node.parentElement:node).hidden=ideas;
+ }
+ el('[data-key="query"]').placeholder=ideas?'Keyword or suggestion':'Keyword, domain, title or URL';
+ if(ideas){
+   const rows=[],q=(f.query||'').trim().toLowerCase();
+   records.forEach((record,index)=>{
+     if(f.keyword!==''&&String(index)!==String(f.keyword))return;
+     const seen=new Map();
+     for(const p of record.pages)for(const x of p.extra?.ideas||[]){
+       const key=x.text.toLowerCase();
+       if(!key.includes(q)&&!record.keyword.toLowerCase().includes(q))continue;
+       if(!seen.has(key))seen.set(key,[record.keyword,x.text,new Set()]);
+       seen.get(key)[2].add(p.page);
+     }
+     for(const [seed,idea,pages] of seen.values())rows.push([seed,idea,[...pages].join(', ')]);
+   });
+   const labels=['Search keyword','Ahrefs keyword idea','SERP pages'];
+   data={ideas:[labels,...rows]};
+   advice.textContent=rows.length?rows.length+' suggestions · Duplicates combined per search keyword.':
+     q?'No matching suggestions.':'No ideas captured. Enable Ahrefs Keyword Ideas and keep the toolbar’s Keyword Ideas tab visible during a new search.';
+   area.innerHTML='<div class="ideaList"><table><thead><tr>'+labels.map(x=>'<th>'+x+'</th>').join('')+'</tr></thead><tbody>'+rows.map(row=>'<tr>'+row.map(x=>'<td>'+esc(x)+'</td>').join('')+'</tr>').join('')+'</tbody></table></div>';
+   return;
+ }
+
  for(const [k,label] of limits){
  const lo=number(f[k+'Min']),hi=number(f[k+'Max']);
  if(['Min','Max'].some(s=>String(f[k+s]??'').trim()&&number(f[k+s])===null)||(lo!==null&&hi!==null&&lo>hi)||(k==='dr'&&Math.max(lo,hi)>100)){
@@ -132,11 +163,12 @@ function mount(root,records,init={},offline=false){
  const b=e.target.closest('button');if(!b)return;
  const action=b.dataset.do,stars=f.stars;
  if(action==='csv'||action==='save'){paint();if(!data)return;
- if(action==='csv')download(csv(data),'text/csv;charset=utf-8','Filtered-results.csv');
+ if(action==='csv')download(csv(data),'text/csv;charset=utf-8',data.ideas?'Ahrefs-keyword-ideas.csv':'Filtered-results.csv');
  else download(documentHtml(records,document.querySelector('h1').textContent,document.querySelector('style').textContent,f),'text/html;charset=utf-8','Ahrefs-working.html');
  return;}
  if(action==='clear')f={mode:f.mode,sort:'traffic',keyword:'',stars,saved:f.mode==='starred'};
  if(action==='domains'||action==='preset')f={mode:'domains',sort:'traffic',keyword:'',stars,...presets};
+ if(action==='ideas')f={mode:'ideas',keyword:f.keyword??'',stars};
  if(action==='results')f={mode:'results',sort:'traffic',keyword:'',stars};
  if(action==='starred')f={mode:'starred',saved:true,sort:'traffic',keyword:'',stars};
  if(b.dataset.star!==undefined){const host=data.sorted[+b.dataset.star].host;if(stars[host])delete stars[host];else stars[host]=true;}
@@ -147,7 +179,7 @@ function mount(root,records,init={},offline=false){
 }
 function documentHtml(records,name,css,init={mode:'domains',drMax:'30',trafficMin:'1000'}){
  const safe=o=>JSON.stringify(o).replace(/</g,'\\u003c').replace(/\u2028/g,'\\u2028').replace(/\u2029/g,'\\u2029');
- const compact=records.map(r=>({keyword:r.keyword,status:r.status,pages:r.pages.map(p=>({page:p.page,partialReason:p.partialReason,capturedAt:p.capturedAt,selection:p.selection,fields:p.fields,organic:p.organic.map(({title,domain,position,url,description,ahrefs})=>({title,domain,position,url,description,ahrefs}))}))}));
+ const compact=records.map(r=>({keyword:r.keyword,status:r.status,pages:r.pages.map(p=>({page:p.page,extra:{ideas:p.extra?.ideas||[]},partialReason:p.partialReason,capturedAt:p.capturedAt,selection:p.selection,fields:p.fields,organic:p.organic.map(({title,domain,position,url,description,ahrefs})=>({title,domain,position,url,description,ahrefs}))}))}));
  const style=css.includes('/* offline */')?css:css+'\n/* offline */ body{background:#f2f5f8;color:#182f45;font:14px system-ui;margin:0 auto;max-width:1650px;padding:clamp(12px,3vw,38px)}h1{font-size:24px;margin:0 0 18px;overflow-wrap:anywhere}';
  return '<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="referrer" content="no-referrer"><title>'+esc(name)+' — Ahrefs Report</title><style>'+style+'</style></head><body><h1>'+esc(name)+'</h1><div id="study"></div><noscript>Open this file in Chrome with JavaScript enabled.</noscript><script>const SERPConfig={metrics:'+safe(SERPConfig.metrics)+'};('+installReport.toString()+')(); AhrefsReport.mount(document.getElementById("study"),'+safe(compact)+','+safe(init)+',true);<\/script></body></html>';
 }

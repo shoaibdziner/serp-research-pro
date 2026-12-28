@@ -47,6 +47,7 @@ function tables(results){
  }
  }
 
+ const ideas=[['Keyword','Page','Position','Ahrefs keyword idea','Page partial']];
  const summary=[['Keyword','Status','Requested pages','Collected pages','Pagination ended early','Organic results','Ahrefs detected','AI overview','Shopping ads','Search ads','PAA questions','Captured at']],organic=[['Keyword','Page','Position on page','URL','Domain','Meta title (displayed)','Meta description (displayed)','Displayed URL','Ahrefs status',...headers,'Ahrefs raw','Ahrefs source','Result raw text','Page partial']],ai=[['Keyword','Page','Visible text','Citation links (JSON)','Collapsed','Loading','Page partial']],shopping=[['Keyword','Page','Title','Price','Merchant','URL','Raw text','Links (JSON)','Record type','Page partial']],ads=[['Keyword','Page','Title','Advertiser','URL','Description','Raw text','Links (JSON)','Record type','Page partial']],paa=[['Keyword','Page','Question','Raw text','Links (JSON)','Page partial']],extra=[['Keyword','Page','Feature','Position','Visible text','Links (JSON)','Loading','Page partial']],quality=[['Keyword','Page','Partial','Reason','Page URL','Organic','Ahrefs','AI overview','Shopping','Search ads','PAA','Missing descriptions','Captured at','Pending features','Feature notes','Selected categories','Additional feature status','Organic status','Ahrefs status']];
  for(const r of results){
   const sum=k=>r.pages.reduce((n,p)=>n+(p.counts[k]||0),0);
@@ -61,11 +62,12 @@ function tables(results){
    for(const x of p.searchAds.blocks)ads.push([...pre,'','','','',x.text,x.links,'sponsored block',part]);
    for(const x of p.paa.questions)paa.push([...pre,x,'','',part]);
    for(const x of p.paa.blocks)paa.push([...pre,'',x.text,x.links,part]);
-   for(const [key,blocks] of Object.entries(p.extra||{}))for(const x of blocks)extra.push([...pre,x.category||key,x.position,x.text,x.links,x.loading,part]);
+   for(const x of p.extra?.ideas||[])ideas.push([...pre,x.position,x.text,part]);
+   for(const [key,blocks] of Object.entries(p.extra||{}))if(key!=="ideas")for(const x of blocks)extra.push([...pre,x.category||key,x.position,x.text,x.links,x.loading,part]);
    quality.push([...pre,part,p.partialReason,p.url,p.counts.organic,p.counts.ahrefs,p.quality.aiOverview,p.quality.shopping,p.quality.searchAds,p.quality.peopleAlsoAsk,p.quality.descriptionsMissing,p.capturedAt,p.quality.pendingFeatures||[],p.quality.featureNotes||[],p.selection||p.quality.selection||{},p.quality.additionalFeatures||{},p.quality.organicStatus||'',p.quality.ahrefsStatus||'']);
   }
  }
- return [{name:'Opportunities',rows:report},{name:'Ranking analysis',rows:ranks},{name:'Sources',rows:sources},{name:'Product signals',rows:reviews},{name:'Collection audit',rows:audit},{name:'Keywords',rows:summary},{name:'Organic & Ahrefs',rows:organic},{name:'AI Overview',rows:ai},{name:'Shopping',rows:shopping},{name:'Search Ads',rows:ads},{name:'People Also Ask',rows:paa},{name:'Page Quality',rows:quality},{name:'Other SERP Features',rows:extra}];
+ return [{name:'Opportunities',rows:report},{name:'Ranking analysis',rows:ranks},{name:'Sources',rows:sources},{name:'Product signals',rows:reviews},{name:'Collection audit',rows:audit},{name:'Keywords',rows:summary},{name:'Organic & Ahrefs',rows:organic},{name:'AI Overview',rows:ai},{name:'Shopping',rows:shopping},{name:'Search Ads',rows:ads},{name:'People Also Ask',rows:paa},{name:'Page Quality',rows:quality},{name:'Other SERP Features',rows:extra},{name:'Ahrefs Keyword Ideas',rows:ideas}];
 }
 function download(blob,ext){const url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download='SERP-Research-'+new Date().toISOString().slice(0,10)+'.'+ext;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),30000);}
 async function readXlsx(file,returnRows=false){

@@ -1,10 +1,10 @@
-SERP Research Pro 2.4.1   |   Chrome 130 or newer
+SERP Research Pro 2.5.0   |   Chrome 130 or newer
 
 Upgrade
 Export your earlier results first. Keep the old unpacked extension installed.
 Extract the archive, copy the contents of SERP-Research-Pro into the SAME folder
 as the previous manifest.json, and choose Reload at chrome://extensions.
-Reopen the dashboard and verify v2.4.1. Using a different folder or removing
+Reopen the dashboard and verify v2.5.0. Using a different folder or removing
 the extension may lose access to local data. The latest V1 session is imported
 on dashboard startup. A previously saved V1 completion label retains its old
 meaning. Re-run old keywords for V2 validation.
@@ -125,3 +125,12 @@ ST is an estimate, not verified analytics. The same hostname counts once,
 with www ignored. Other subdomains stay separate. Displayed domain DR/ST
 comes from the latest matching row, not a sum. Page ST is the highest
 captured matching page estimate. Missing DR/ST does not mean zero.
+
+Ahrefs Keyword Ideas (2.5.0)
+Enable Ahrefs Keyword Ideas in the collection options. Leave the English
+Keywords ideas tab visible in the Ahrefs sidebar during a new run. The
+collector reads accessible text only. Hidden or inaccessible panels, including
+cross-origin frames, can return zero suggestions without stopping the queue.
+Open Ahrefs Report > Keyword Ideas. Select a search keyword, type a phrase
+and use Filtered CSV. Offline HTML has the same controls. Excel includes
+an Ahrefs Keyword Ideas sheet. Older captures need a new run to add ideas.
