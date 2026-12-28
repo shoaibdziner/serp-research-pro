@@ -1,0 +1,127 @@
+SERP Research Pro 2.4.1   |   Chrome 130 or newer
+
+Upgrade
+Export your earlier results first. Keep the old unpacked extension installed.
+Extract the archive, copy the contents of SERP-Research-Pro into the SAME folder
+as the previous manifest.json, and choose Reload at chrome://extensions.
+Reopen the dashboard and verify v2.4.1. Using a different folder or removing
+the extension may lose access to local data. The latest V1 session is imported
+on dashboard startup. A previously saved V1 completion label retains its old
+meaning. Re-run old keywords for V2 validation.
+
+First installation
+Extract the ZIP. Enable Developer mode at chrome://extensions. Choose Load
+unpacked, select the folder with manifest.json, and click the extension icon.
+Enable Ahrefs SEO Toolbar separately in the same Chrome profile. Sign in if
+needed and verify the toolbar displays metrics on a normal Google search.
+
+Run
+1. Settings > Run local collector diagnostics opens a synthetic test page.
+   Its nine checks do not establish live Google or Ahrefs compatibility.
+2. New Research accepts pasted lines, TXT, CSV and XLSX (first sheet, Keyword
+   column or first column). Duplicate exact keywords are removed. No fixed
+   5,000-keyword cutoff. Split large jobs to suit available memory and disk.
+3. Choose the data categories and set individual Ahrefs fields to Required,
+   Optional or Off. DR and organic snippets are required by default. Turn
+   off the snippet requirement in Settings for results without descriptions.
+   Selecting Ahrefs or sitelinks still records the URL, title, domain and rank.
+   Optional metrics are saved if recognized. Off removes structured metrics
+   and raw toolbar text. Site text may contain unrelated metric mentions.
+4. Use Settings for the country preference, language, pages, delay and
+   timeout. English is recommended. This uses Google.com search URLs. It
+   does not simulate individual keystrokes or change your physical location.
+5. Start research. Keep the search tab and dashboard open. Live Monitor
+   displays the keyword, stage, scan age, per-attempt time remaining, sample
+   results, selected feature counts, queue and log. ETA uses wall time per
+   processed keyword and includes pauses. Background throttling can delay
+   visible updates and deadline checks. Each retry gets its own fixed limit
+   and random delay. A missing requested next-page link is incomplete.
+6. Strict retries then pauses for review. Smart retries then records a
+   partial or failed keyword and continues. Fast marks every early capture
+   partial. Restrictions and collector errors pause for manual review.
+   Strict checks the selected required data on recognized rows. Absent
+   feature blocks are not_detected. These may genuinely be absent or missed.
+   If an AI answer remains collapsed, retry or explicitly accept partial.
+   Stable data requires three matching samples spaced at least 1.5 seconds
+   apart plus the minimum observation time. The attempt timeout is fixed.
+7. Research History lets you select, rename, export, inspect and reuse
+   projects. Only archived projects may be deleted. Dashboard shows the
+   selected project's analysis and issues. Copy issues to a new run to
+   recheck them. Stop retains finalized keywords. Resume retries the current
+   unfinished page. Reports combine pages with the settings used at capture.
+   Local storage is not a backup. Export before uninstalling or clearing data.
+
+Reports
+XLSX includes 13 sheets with frozen headers and filters. Ranking analysis
+uses numeric metrics including converted K/M/B/T suffixes. CSV includes
+opportunity and quality rows. JSON includes captured page evidence. Long
+texts may be truncated in collection and at the Excel cell limit.
+Scoring uses distinct captured URLs across the requested pages. For complete
+keywords with at least five URLs and full DR coverage the score equals
+round(0.6 x (100 - average DR) + 40 x fraction with DR below 30).
+High begins at 65 and medium at 40. No search volume or CPC is implied.
+Paid activity counts recognized ads and shopping items. High means 5 or
+more, medium 2-4 and low 1. Intent is keyword-based. Page types are inferred
+from URL paths. Phrase matches ignore punctuation and case. Source links
+and product signals are candidates. Verify ownership, price, review counts
+and ad classification against the live page. Organic snippets are Google's
+displayed text and can differ from the site's underlying metadata.
+
+Limits
+Only visible accessible DOM content is used. Google layouts, localization,
+closed shadow roots, cross-origin frames and account limitations can prevent
+collection or cause incorrect assignments. No guarantee of exhaustive results.
+Follow Google and Ahrefs usage terms and limits. No CAPTCHA bypass.
+
+V2.1 separates labeled DOMAIN and PAGE toolbar groups. Organic & Ahrefs
+retains the displayed notation. Ranking analysis uses expanded numeric
+values. N/A remains text in the first sheet and is blank in numeric columns.
+Page RD is used in the average referring domains calculation. RP is its own
+field, separate from BL. The screenshot has no BL field. Keep BL and Words
+optional when unavailable. Hover over a DR / UR badge for captured metrics.
+Older exports and history are not re-parsed. Run a fresh search for new fields.
+
+V2.2 Ahrefs Report
+Enable Organic results and Ahrefs in New Research. Use Required for metrics
+that must be numeric and Optional for unavailable values such as Words.
+Open Ahrefs Report to see all finalized keywords from the selected project
+with captured pages and rank per page. Choose an older project from Research
+History. The Live Monitor still shows in-progress rows. Search filters affect
+the dashboard only. Download full HTML saves the whole selected project
+as a standalone document with inline CSS. The exported file includes URLs,
+snippets and raw toolbar text where available. Review it before sharing.
+A missing value is shown as a dash. Off means disabled, and 0 is a real zero.
+Older runs retain the data stored at capture. Re-run to obtain missing fields.
+
+V2.3 Excel import
+Use New Research. For a review-only import choose Excel / CSV / TXT.
+For authorized automated Google queries only, set the mode and settings,
+tick Import & start once, then choose the file. This switch resets after use.
+Use a single Keyword, Search Term, Top Queries or Query header within the
+first 25 imported rows of the first visible worksheet. Ambiguous or missing
+headers require manual review. A nonempty draft prompts before replacement.
+The review start row counts imported row records, which can differ from
+worksheet row numbers when blank rows were omitted in the workbook XML.
+XLSX formulas, hidden rows, booleans and errors are skipped. Case and spaces
+are normalized for duplicate detection. URLs, numbers alone, headings and
+entries longer than 500 characters are excluded. Use plain text values.
+No fixed timing or keyword count guarantees that Google accepts automation.
+Without express permission, use local review only. Account-based SERP data
+providers require separate access and are not connected to this version.
+
+V2.4 — Offline research
+Ahrefs Report opens the SERP results table. Select Low DR dashboard to
+start with DR up to 30 and estimated monthly domain traffic at least 1,000.
+Select Clear filters to include all domains, or set inclusive Min/Max ranges.
+Switching views resets ranges. Click a domain to inspect matched URLs and
+keywords. SERP results resets to the full project. Stars mark domains to
+study. The shortlist contains all captured rows for those hosts.
+Download full HTML bundles the whole project report, including hidden rows,
+current filters and shortlist. Open in Chrome with JavaScript enabled.
+Save working HTML creates another copy containing the latest changes.
+Stars are in memory until you save a copy. Filtered CSV only exports matching
+rows. Do not share full HTML if you intend to share only a filtered subset.
+ST is an estimate, not verified analytics. The same hostname counts once,
+with www ignored. Other subdomains stay separate. Displayed domain DR/ST
+comes from the latest matching row, not a sum. Page ST is the highest
+captured matching page estimate. Missing DR/ST does not mean zero.
