@@ -61,12 +61,12 @@ function workbook(sheets){
 const metrics=Object.keys(SERPConfig.metrics),headers=Object.values(SERPConfig.metrics);
 function tables(results){
  const summaryRows=results.map(Insights.analyze);
- const dashboard=[['Keyword','Score','Opportunity','DR coverage','Avg DR','Median','DR < 30','Intent','Paid activity','AI','Intent cue','Content angle','Status']];
+ const dashboard=[['Keyword','Score','Opportunity','DR coverage','Avg DR','Median','DR < 10','Intent','Paid activity','AI','Intent cue','Content angle','Status']];
  for(const x of [...summaryRows].sort((a,b)=>(b.score??-1)-(a.score??-1))){
    const {cue,angle}=Insights.intentInfo(x.keyword);
    dashboard.push([x.keyword,x.score,x.band,x.coverage,x.avg,x.median,x.weak,x.intent,x.competition,x.ai,cue,angle,x.status]);
  }
- const report=[['Keyword','Status','Opportunity score','Band','Mean DR','Median DR','Min DR','Max DR','DR below 30','DR coverage','Mean referring domains','Intent estimate','Paid activity','Ads','Products','AI Overview','AI domains','Title matches','URL matches','Forum URLs','Reddit','Quora','Reason']];
+ const report=[['Keyword','Status','Opportunity score','Band','Mean DR','Median DR','Min DR','Max DR','DR below 10','DR coverage','Mean referring domains','Intent estimate','Paid activity','Ads','Products','AI Overview','AI domains','Title matches','URL matches','Forum URLs','Reddit','Quora','Reason']];
  const ranks=[['Keyword','Page','Position','Domain','URL','Page type estimate','Phrase in title','Phrase in URL','Forum',...headers]];
  const sources=[['Keyword','Page','Feature','Source title','Source URL','Domain']];
  const reviews=[['Keyword','Page','Rating','Reviews','Prices','Currency','Min','Max','Visible text']];

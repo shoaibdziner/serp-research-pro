@@ -155,7 +155,7 @@ function viewResults(){
  for(const [id,st] of [['good','complete'],['partialCount','partial'],['failed','failed']])$(id).textContent=results.filter(x=>x.status===st).length;
  $('remaining').textContent=m?m.total-m.completed:0;
  const a=results.map(Insights.analyze).sort((x,y)=>(y.score??-1)-(x.score??-1));
- table($('opportunities'),['Keyword','Score','Opportunity','DR coverage','Avg DR','Median','DR < 30','Intent','Paid activity','AI'],a.map(x=>[x.keyword,x.score,x.band,x.coverage,x.avg,x.median,x.weak,x.intent,x.competition,x.ai]));
+ table($('opportunities'),['Keyword','Score','Opportunity','DR coverage','Avg DR','Median','DR < 10','Intent','Paid activity','AI'],a.map(x=>[x.keyword,x.score,x.band,x.coverage,x.avg,x.median,x.weak,x.intent,x.competition,x.ai]));
  table($('issues'),['Keyword','Status','Reason'],a.filter(x=>x.status!=='complete').map(x=>[x.keyword,x.status,x.reason]));
  $('rerun').disabled=!issues.length;$('savedCount').textContent=results.length+' saved';
  for(const id of ['excel','csv','json'])$(id).disabled=!results.length;

@@ -28,7 +28,7 @@ function intentInfo(keyword){
 function analyze(r){
  const p=r.pages,rows=[...new Map(p.flatMap(x=>x.organic).map(x=>[x.url,x])).values()];
  const vals=k=>rows.map(x=>num(x.ahrefs.metrics[k])).filter(x=>x!==null);
- const dr=vals('domainRating').filter(x=>x<=100).sort((a,b)=>a-b),n=dr.length,weak=dr.filter(x=>x<30).length,avg=mean(dr),mid=Math.floor(n/2);
+ const dr=vals('domainRating').filter(x=>x<=100).sort((a,b)=>a-b),n=dr.length,weak=dr.filter(x=>x<10).length,avg=mean(dr),mid=Math.floor(n/2);
  const median=n?mean([dr[mid],dr[Math.floor((n-1)/2)]]):null;
  const ads=p.reduce((s,x)=>s+x.searchAds.items.length,0),shop=p.reduce((s,x)=>s+x.shopping.items.length,0);
  const score=r.status==='complete'&&n>=5&&n===rows.length?Math.round(.6*(100-avg)+40*weak/n):null;

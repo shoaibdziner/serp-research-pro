@@ -1,10 +1,10 @@
-SERP Research Pro 2.6.0   |   Chrome 130 or newer
+SERP Research Pro 2.6.1   |   Chrome 130 or newer
 
 Upgrade
 Export your earlier results first. Keep the old unpacked extension installed.
 Extract the archive, copy the contents of SERP-Research-Pro into the SAME folder
 as the previous manifest.json, and choose Reload at chrome://extensions.
-Reopen the dashboard and verify v2.6.0. Using a different folder or removing
+Reopen the dashboard and verify v2.6.1. Using a different folder or removing
 the extension may lose access to local data. The latest V1 session is imported
 on dashboard startup. A previously saved V1 completion label retains its old
 meaning. Re-run old keywords for V2 validation.
@@ -58,7 +58,7 @@ opportunity and quality rows. JSON includes captured page evidence. Long
 texts may be truncated in collection and at the Excel cell limit.
 Scoring uses distinct captured URLs across the requested pages. For complete
 keywords with at least five URLs and full DR coverage the score equals
-round(0.6 x (100 - average DR) + 40 x fraction with DR below 30).
+round(0.6 x (100 - average DR) + 40 x fraction with DR below 10).
 High begins at 65 and medium at 40. No search volume or CPC is implied.
 Paid activity counts recognized ads and shopping items. High means 5 or
 more, medium 2-4 and low 1. Intent is keyword-based. Page types are inferred
