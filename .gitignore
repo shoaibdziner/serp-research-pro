@@ -1,0 +1,10 @@
+*.xlsx
+*.xls
+*.csv
+*.zip
+*.webp
+.env*
+node_modules/
+*.log
+Ahrefs-*.html
+SERP-Research-*.json
