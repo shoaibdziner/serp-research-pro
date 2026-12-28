@@ -12,6 +12,19 @@ function rankInfo(row,q){
  const type=path==='/'?'Homepage':/\/(products?|item|dp|sku|p)\//i.test(path)?'Product':/\/(collections?|categories|category|shop|c)\//i.test(path)?'Category':/\/(blog|news|guides?|articles?|posts?)\//i.test(path)?'Blog':'Other';
  return {type,titleMatch:match(row.title),urlMatch:match(u.hostname+' '+path),forum:/(^|\.)(reddit\.com|quora\.com|forums?\.)/i.test(u.hostname)||/\/forums?\//i.test(path)};
 }
+// Keep the same precedence for the live dashboard and every export.
+function intentInfo(keyword){
+ const rules=[
+  [/\b(buy|order|price|wholesale|discount|sale|near me)\b/i,'Transactional','Product or quote page'],
+  [/^(how|what|why|when|where|who|guide)\b/i,'Informational','Guide or FAQ'],
+  [/\b(best|vs|reviews?|custom|compare)\b/i,'Commercial','Comparison or category page']
+ ];
+ for(const [pattern,intent,angle] of rules){
+  const match=String(keyword).match(pattern);
+  if(match)return {intent,cue:match[0],angle};
+ }
+ return {intent:'Mixed / unknown',cue:'No clear phrase',angle:'Review top ranking pages'};
+}
 function analyze(r){
  const p=r.pages,rows=[...new Map(p.flatMap(x=>x.organic).map(x=>[x.url,x])).values()];
  const vals=k=>rows.map(x=>num(x.ahrefs.metrics[k])).filter(x=>x!==null);
@@ -21,10 +34,10 @@ function analyze(r){
  const score=r.status==='complete'&&n>=5&&n===rows.length?Math.round(.6*(100-avg)+40*weak/n):null;
  const q=r.keyword,info=rows.map(x=>rankInfo(x,q));
  const presence=(k,fn)=>p.every(x=>x.selection?.[k]===false)?'Off':p.some(fn)?'Detected':'Not detected';
- const intent=/\b(buy|order|price|wholesale|discount|sale|near me)\b/i.test(q)?'Transactional':/^(how|what|why|when|where|who|guide)\b/i.test(q)?'Informational':/\b(best|vs|reviews?|custom|compare)\b/i.test(q)?'Commercial':'Mixed / unknown';
+ const {intent}=intentInfo(q);
  const paid=p.some(x=>x.searchAds.blocks.length||x.shopping.blocks.length);
  const competition=p.every(x=>x.selection?.ads===false&&x.selection?.shopping===false)?'Off':ads+shop>=5?'High':ads+shop>=2?'Medium':ads+shop?'Low':paid?'Visible block':'Not detected';
  return {keyword:q,status:r.status,score,band:score===null?'Unscored':score>=65?'High':score>=40?'Medium':'Low',avg,median,min:dr[0]??null,max:dr[n-1]??null,weak,coverage:n+'/'+rows.length,rd:mean(vals('referringDomains')),intent,competition,ads,shop,ai:presence('ai',x=>x.aiOverview.length),sources:[...new Set(p.flatMap(x=>x.aiOverview.flatMap(b=>b.links.map(l=>{try{return new URL(l.url).hostname}catch{return ''}}))).filter(Boolean))].join(', '),titleHits:info.filter(x=>x.titleMatch).length,urlHits:info.filter(x=>x.urlMatch).length,forums:info.filter(x=>x.forum).length,reddit:rows.some(x=>/(^|\.)reddit\.com$/i.test(x.domain)),quora:rows.some(x=>/(^|\.)quora\.com$/i.test(x.domain)),reason:p.map(x=>x.partialReason).filter(Boolean).join(' | ')};
 }
-globalThis.Insights={num,rankInfo,analyze};
+globalThis.Insights={num,rankInfo,analyze,intentInfo};
 })();

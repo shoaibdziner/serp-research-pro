@@ -21,6 +21,7 @@ document.querySelectorAll=()=>[{shadowRoot:{querySelectorAll:()=>[tab]}}];
 const records=[{keyword:'hat boxes',status:'complete',pages:[1,2].map(page=>({...read(),page,quality:{}}))}];
 const tables=ctx.SERPExport.tables(records);
 assert.equal(tables.find(t=>t.name==='Ahrefs Keyword Ideas').rows.length,17);
+assert.equal(tables.find(t=>t.name==='Ahrefs Keyword Ideas').rows[1][5],'Transactional');
 const html=ctx.AhrefsReport.documentHtml(records,'Test','',{mode:'ideas'});
 const elements={};
 const root={querySelectorAll:()=>[],querySelector:s=>elements[s]??={}};

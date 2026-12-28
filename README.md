@@ -1,6 +1,6 @@
 # SERP Research Pro
 
-Chrome extension for authorized SERP research and offline analysis of captured Ahrefs metrics. The current version is 2.5.0.
+Chrome extension for authorized SERP research and offline analysis of captured Ahrefs metrics. The current version is 2.6.0.
 
 ## Install and update
 
@@ -9,6 +9,10 @@ Use Chrome 130 or newer. Extract the project, enable developer mode at chrome://
 ## Data and restrictions
 
 Use automated Google queries only with express permission. Search queries go to Google. The collector reads accessible results and toolbar text. It cannot guarantee detection of all restrictions or complete metrics. Google can require verification. The queue pauses when it detects a restriction or cannot verify the previous page before continuing. It does not solve challenges. Stored reports are local to this Chrome profile. HTML exports may contain full unfiltered results.
+
+## Changes in 2.6.0
+
+Excel opens on Keyword opportunities. Filter by Intent or Opportunity and see the matching English phrase and a suggested content format. The Ahrefs Keyword Ideas sheet evaluates each suggestion separately. Intent is a rule-based estimate, independent of Ahrefs. Mixed / unknown means manual SERP review is recommended. Existing saved projects can be exported again.
 
 ## Changes in 2.5.0
 

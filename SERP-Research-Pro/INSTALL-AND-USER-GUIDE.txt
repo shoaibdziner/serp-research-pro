@@ -1,10 +1,10 @@
-SERP Research Pro 2.5.0   |   Chrome 130 or newer
+SERP Research Pro 2.6.0   |   Chrome 130 or newer
 
 Upgrade
 Export your earlier results first. Keep the old unpacked extension installed.
 Extract the archive, copy the contents of SERP-Research-Pro into the SAME folder
 as the previous manifest.json, and choose Reload at chrome://extensions.
-Reopen the dashboard and verify v2.5.0. Using a different folder or removing
+Reopen the dashboard and verify v2.6.0. Using a different folder or removing
 the extension may lose access to local data. The latest V1 session is imported
 on dashboard startup. A previously saved V1 completion label retains its old
 meaning. Re-run old keywords for V2 validation.
@@ -134,3 +134,12 @@ cross-origin frames, can return zero suggestions without stopping the queue.
 Open Ahrefs Report > Keyword Ideas. Select a search keyword, type a phrase
 and use Filtered CSV. Offline HTML has the same controls. Excel includes
 an Ahrefs Keyword Ideas sheet. Older captures need a new run to add ideas.
+
+Excel dashboard (2.6.0)
+Export your project as XLSX. Keyword opportunities opens first, sorted by score.
+The keyword column and headings stay visible while scrolling. Use the dropdowns
+to filter intent, score, opportunity and status. Intent cue shows the English
+phrase that triggered the estimate. Content angle suggests a page format.
+Check the actual SERP before choosing a format. Unscored means the run was
+incomplete or fewer than five unique results with full DR coverage were available.
+Ahrefs Keyword Ideas gives each suggestion its own estimate.
